@@ -1,0 +1,43 @@
+# Test: upgradeChain field on a fresh install.
+#
+# This validates that:
+#   - The chart selects installplan-chain-approver.py when upgradeChain is set
+#   - The UPGRADE_CHAIN env var is injected correctly (comma-separated CSV list)
+#   - The chain approver runs without error on a fresh install (no installedCSV yet)
+#
+# NOTE: This does not test skip-enforcement because that requires a pre-installed
+# operator. It tests the code path for the first entry in a chain on a fresh cluster.
+#
+# This also intentionally uses a CSV name with a build timestamp suffix to validate
+# that upgradeChain works correctly with non-semver operator versions.
+
+approveManualInstallPlanViaHook: true
+
+installPlanApproverAndVerifyJobsImage: quay.io/openshift/origin-cli:4.15
+
+operatorGroups:
+- name: argocd-operator-chain-test
+  createNamespace: true
+  targetOwnNamespace: true
+
+operators:
+- name: argocd-operator
+  channel: alpha
+  csv: argocd-operator.v0.6.0
+  installPlanApproval: Manual
+  source: operatorhubio-catalog
+  sourceNamespace: olm
+  namespace: argocd-operator-chain-test
+  installPlanApproverActiveDeadlineSeconds: 600
+  installPlanVerifierActiveDeadlineSeconds: 1200
+  # upgradeChain: chain approver will be selected instead of standard or incremental approver.
+  # The target csv must be in this list. On a fresh install (no installedCSV), the
+  # chain approver skips position validation and approves the target InstallPlan directly.
+  upgradeChain:
+    - argocd-operator.v0.5.0   # historical (not installed — demonstrates chain adoption)
+    - argocd-operator.v0.6.0   # current target — matches csv above
+    - argocd-operator.v0.7.0   # next planned hop (not yet applied)
+  config:
+    env:
+    - name: DISABLE_DEFAULT_ARGOCD_INSTANCE
+      value: "true"

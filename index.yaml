@@ -1,0 +1,21 @@
+apiVersion: v1
+entries:
+  operators-installer:
+  - apiVersion: v2
+    created: "2026-03-19T08:51:38.731173498-04:00"
+    description: Installs a given list of operators either using Automatic or Manual
+      InstallPlans. If Manual then version of operator can be controlled declarativly.
+    digest: 33aa540b29f29681b14347e24acc3718020bc341d312b45b233a0d56482ede2a
+    home: https://github.com/redhat-cop/helm-charts
+    icon: https://raw.githubusercontent.com/operator-framework/olm-docs/ea9cd734aa7a6bf2d24f273322ed9aec3ffcb02a/content/en/images/logo-sm.svg
+    keywords:
+    - olm
+    - operators
+    maintainers:
+    - name: itewk
+    name: operators-installer
+    type: application
+    urls:
+    - https://hhellbusch.github.io/redhat-cop-helm-charts/operators-installer-3.5.0.tgz
+    version: 3.5.0
+generated: "2026-03-19T08:51:38.730635917-04:00"
