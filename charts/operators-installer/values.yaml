@@ -57,6 +57,42 @@ operators:
 #     - name: DISABLE_DEFAULT_ARGOCD_INSTANCE
 #       value: "true"
 
+# EXAMPLE: upgradeChain — explicit ordered upgrade sequence with enforcement
+#
+# When upgradeChain is specified, the chart uses installplan-chain-approver.py
+# instead of the standard approver. This script validates that the target csv
+# is exactly one step ahead of the currently installed CSV in the defined chain,
+# and fails with a descriptive error if the order would be violated (e.g., if
+# someone tries to skip a required intermediate version).
+#
+# Use upgradeChain when:
+#   - The operator has schema migrations, CRD changes, or behavioral differences
+#     between versions that require human validation before each hop
+#   - You need an upgrade sequence more restrictive than OLM's channel graph
+#     (e.g., OLM allows v2.10 -> v2.12, but you want to enforce v2.10 -> v2.11 -> v2.12)
+#   - You want a data-driven audit trail of which versions were planned vs. installed
+#
+# Do NOT combine upgradeChain with automaticIntermediateManualUpgrades: true.
+# If both are set, upgradeChain takes precedence and only the chain approver runs.
+#
+# - channel: release-2.12
+#   installPlanApproval: Manual
+#   name: advanced-cluster-management
+#   source: redhat-operators
+#   sourceNamespace: openshift-marketplace
+#   csv: advanced-cluster-management.v2.12.0   # current step — update for next hop
+#   namespace: open-cluster-management
+#   upgradeChain:
+#     - advanced-cluster-management.v2.10.7    # prior version (historical)
+#     - advanced-cluster-management.v2.11.3    # prior version (historical)
+#     - advanced-cluster-management.v2.12.0    # current — matches csv above
+#     - advanced-cluster-management.v2.13.0    # next planned hop (not yet applied)
+#
+# The upgradeChain list must:
+#   - Contain the currently installed CSV (so the approver can validate position)
+#   - Contain the target csv as the immediately next entry after the installed one
+#   - Be in ascending upgrade order (the list IS the canonical upgrade path)
+
 # configuration for control of OperatorGroups
 operatorGroups:
 # EXAMPLE: adding OperatorGroup to named namespace

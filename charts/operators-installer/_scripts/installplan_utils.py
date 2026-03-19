@@ -152,10 +152,35 @@ def approve_installplan(installplan: oc.APIObject):
 def get_csv_semver(
     csv_name: str,
 ):
-    """Get the semver section of a given ClusterServiceVersion name"""
+    """Get the semver section of a given ClusterServiceVersion name.
+
+    Raises a RuntimeError with a helpful message if the CSV name does not
+    contain a parseable semver string. This is called only by get_next_installplan(),
+    which is only used by installplan-incremental-approver.py (automaticIntermediateManualUpgrades: true).
+
+    Operators that do not follow semver (e.g. operators with 4-part versions, 2-part
+    versions, or non-standard pre-release formats) will fail here. For those operators,
+    use the upgradeChain field instead of automaticIntermediateManualUpgrades — the
+    chain approver uses list-position ordering and does not parse semver at all.
+    """
     csv_version_regex_pattern = re.compile("[^\.]*.v?(.*)")
-    csv_version = csv_version_regex_pattern.match(csv_name).group(1)
-    return semver.VersionInfo.parse(csv_version)
+    match = csv_version_regex_pattern.match(csv_name)
+    if not match:
+        raise RuntimeError(
+            f"Could not extract a version string from CSV name '{csv_name}'.\n"
+            "The automaticIntermediateManualUpgrades feature requires semver-compatible CSV names.\n"
+            "For operators that do not follow semver, use the upgradeChain field instead."
+        )
+    csv_version = match.group(1)
+    try:
+        return semver.VersionInfo.parse(csv_version)
+    except ValueError as e:
+        raise RuntimeError(
+            f"CSV name '{csv_name}' contains version string '{csv_version}' which is not valid semver: {e}\n"
+            "The automaticIntermediateManualUpgrades feature requires semver-compatible CSV names.\n"
+            "For operators that do not follow semver, use the upgradeChain field instead.\n"
+            "upgradeChain uses list-position ordering and does not parse or compare version strings."
+        ) from e
 
 
 def verify_installplan_and_csv_installed(

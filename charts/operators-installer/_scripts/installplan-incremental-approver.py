@@ -1,5 +1,21 @@
 #!/usr/bin/python
 
+# installplan-incremental-approver.py
+#
+# Automatically steps through every intermediate InstallPlan in OLM's upgrade
+# graph to reach the target CSV. Used when automaticIntermediateManualUpgrades: true.
+#
+# IMPORTANT — SEMVER REQUIREMENT:
+#   This script uses semver comparison (via get_next_installplan in installplan_utils.py)
+#   to identify which InstallPlan represents the "next" step in the upgrade graph.
+#   It will fail with a RuntimeError if any CSV name in the namespace does not contain
+#   a parseable semver version string.
+#
+#   Operators known to be semver-incompatible (non-standard versions, 4-part versions,
+#   2-part versions, etc.) MUST NOT use automaticIntermediateManualUpgrades: true.
+#   Use upgradeChain instead — it enforces upgrade order through list-position
+#   arithmetic and does not parse or compare version strings at all.
+
 import os
 import sys
 import installplan_utils

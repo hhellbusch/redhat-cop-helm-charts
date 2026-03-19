@@ -22,6 +22,8 @@ data:
 {{ tpl ( $.Files.Get "_scripts/installplan-approver.py" ) $ | indent 4 }}
   installplan-incremental-approver.py: |-
 {{ tpl ( $.Files.Get "_scripts/installplan-incremental-approver.py" ) $ | indent 4 }}
+  installplan-chain-approver.py: |-
+{{ tpl ( $.Files.Get "_scripts/installplan-chain-approver.py" ) $ | indent 4 }}
   installplan-verifier.py: |-
 {{ tpl ( $.Files.Get "_scripts/installplan-verifier.py" ) $ | indent 4 }}
 {{- end }}
